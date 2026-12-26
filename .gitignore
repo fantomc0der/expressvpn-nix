@@ -6,6 +6,9 @@ result-*
 .nixos-test-history
 *.qcow2
 
+# Claude Code agent worktrees
+.claude/worktrees/
+
 # The vendor installer and account secrets never belong in the repo
 *.run
 *.run.asc
