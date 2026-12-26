@@ -1,0 +1,39 @@
+# Dependabot alerts and security updates are enabled in the repository
+# settings; this file adds scheduled version updates for the two things
+# Dependabot can see here: the actions the workflows use, and the nixpkgs
+# revision locked in flake.lock.
+#
+# Two versions are outside its reach and are moved by other means: the
+# ExpressVPN release in pkgs/expressvpn/source.json, which the Update workflow
+# proposes, and the stable NixOS branch named in ci.yml, which is bumped by
+# hand when a new NixOS release comes out.
+#
+# Nothing merges these pull requests automatically. docs/testing.md says what
+# to expect from them and how they get merged.
+version: 2
+
+updates:
+  # Every action is pinned to a major tag, and Dependabot keeps the precision
+  # of a pin: @v7 is only ever moved to @v8. So each pull request from this
+  # entry is a new major of one action, and there are no minor or patch
+  # updates to group.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:37"
+      timezone: America/New_York
+
+  # Moves the revision locked for each flake input (only nixpkgs today) to the
+  # head of the branch flake.nix names. nixos-unstable advances every few
+  # days, so every run finds something to propose; monthly keeps the pin
+  # fresh without making it a weekly chore. The pin only affects this
+  # repository's own checks (docs/updating.md), and CI on the pull request
+  # runs them against the new revision.
+  - package-ecosystem: nix
+    directory: /
+    schedule:
+      interval: monthly
+      time: "08:27"
+      timezone: America/New_York

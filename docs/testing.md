@@ -101,6 +101,28 @@ If no run is waiting, closing and reopening the pull request starts CI as well.
 
 Starting `CI` by hand on the branch (`gh workflow run ci.yml --ref <branch>`) does not help. It runs and passes, but its results are not counted for the pull request, which stays blocked. This was tried.
 
+### Pull requests opened by Dependabot
+
+`.github/dependabot.yml` has Dependabot propose two kinds of update:
+
+- **A new major version of an action** the workflows use, checked every Monday, one pull request per action. The actions are pinned to major tags (`actions/checkout@v7`), so their minor and patch releases arrive without a pull request.
+- **A newer nixpkgs revision** in `flake.lock`, checked on the first of each month. See [Updating nixpkgs](updating.md#updating-nixpkgs).
+
+Unlike the `Update` workflow's pull requests, these need no approval before CI starts. Dependabot opens them as its own GitHub App, not with a workflow's token, so the hold described above does not apply. GitHub runs `CI` on them [as it would for a pull request from a fork](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions): with a read-only token and without the repository's Actions secrets, which is all `ci.yml` needs. If a run ever does sit waiting, approve it as described above.
+
+Nothing merges them automatically. Once `checks passed` is green, merge one like any other pull request:
+
+```bash
+gh pr merge <number> --squash --delete-branch
+```
+
+Add `--auto` to decide before CI has finished; GitHub then merges it when the check passes. Neither kind of update changes the package, the module or the app version, so the end-to-end test is not needed.
+
+What the check does and does not cover:
+
+- An action bump is tested by the pull request's own `CI` run, which already uses the new version. That only covers the actions `ci.yml` uses. `peter-evans/create-pull-request` appears only in `update.yml`, which does not run on pull requests, so read its release notes before merging a new major.
+- A nixpkgs bump is tested by the `pinned` job of the matrix. If it fails, something here no longer builds or passes against the current `nixos-unstable`. Fix it on Dependabot's branch (`gh pr checkout <number>`), so the new pin and the fix merge together. Dependabot stops rebasing a pull request once someone else has pushed to it.
+
 ## Checking the GUI by hand
 
 After installing on a real machine:
