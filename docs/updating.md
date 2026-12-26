@@ -61,6 +61,8 @@ Record anything new in [architecture.md](architecture.md), with the symptom, so 
 
 ## Updating nixpkgs
 
+On the first of each month Dependabot opens a pull request that moves `flake.lock` to the current `nixos-unstable` revision, and CI checks it (see [testing.md](testing.md#pull-requests-opened-by-dependabot)). To do the same by hand at any other time:
+
 ```bash
 nix flake update
 nix flake check
